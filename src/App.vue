@@ -143,7 +143,14 @@ function feedback() {
 }
 
 const isDot = computed(() => {
-  return (helper.netConf.value?.version ?? '0') > VITE_VERSION
+  // 逐段按数字比较，避免字符串比较把 0.5.10 判成比 0.5.9 旧
+  const latest = (helper.netConf.value?.version ?? '0').split('.').map(Number)
+  const current = VITE_VERSION.split('.').map(Number)
+  for (let i = 0; i < Math.max(latest.length, current.length); i++) {
+    const diff = (latest[i] ?? 0) - (current[i] ?? 0)
+    if (diff !== 0) return diff > 0
+  }
+  return false
 })
 
 const overlay = useOverlay()
